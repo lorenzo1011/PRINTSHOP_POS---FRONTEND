@@ -12,11 +12,11 @@ export function ProtectedRoute() {
   const location = useLocation();
 
   const me = useQuery({
-    queryKey: ["me"],
+    queryKey: ["me", token],
     queryFn: authApi.me,
     enabled: Boolean(token),
     retry: false,
-    staleTime: 60_000,
+    staleTime: 0,
   });
 
   useEffect(() => {

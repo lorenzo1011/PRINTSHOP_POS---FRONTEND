@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, Printer, User } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -22,13 +22,18 @@ type LoginForm = z.infer<typeof schema>;
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const token = useAuthStore((state) => state.accessToken);
+  const clearSession = useAuthStore((state) => state.clearSession);
   const setSession = useAuthStore((state) => state.setSession);
   const form = useForm<LoginForm>({ resolver: zodResolver(schema), defaultValues: { username: "", password: "" } });
   const login = useMutation({
     mutationFn: authApi.login,
     onSuccess: (session) => {
+      clearSession();
+      queryClient.clear();
       setSession(session);
+      queryClient.setQueryData(["me", session.access], session.user);
       toast.success(`Welcome back, ${session.user.first_name || session.user.username}`);
       navigate((location.state as { from?: string } | null)?.from ?? (session.user.role === "cashier" ? "/pos" : "/dashboard"), { replace: true });
     },

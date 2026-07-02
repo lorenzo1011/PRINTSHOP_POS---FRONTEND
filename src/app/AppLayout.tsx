@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ChevronsLeft, LogOut, Menu, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -13,6 +14,7 @@ import { Button } from "../components/ui/button";
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const refreshToken = useAuthStore((state) => state.refreshToken);
   const clearSession = useAuthStore((state) => state.clearSession);
@@ -30,6 +32,7 @@ export function AppLayout() {
       toast.message("Signed out locally");
     } finally {
       clearSession();
+      queryClient.clear();
       navigate("/login", { replace: true });
     }
   }
